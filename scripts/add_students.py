@@ -4,7 +4,7 @@ Add students the shipped data does not have yet, from schaledb.
 Writes: data/student_ids.json, data/game/{students,skill_costs,schools}.json and
 skill_costs_override.json. Run scripts/fetch_tags.py afterwards.
 
-Run: python scripts/add_students.py [--dry-run]
+Run: python scripts/add_students.py [--dry-run] [--until "<student name>"]
 """
 import json, os, sys, time
 
@@ -34,7 +34,7 @@ def dump(name, obj, where=GAME):
     return os.path.getsize(p)
 
 
-def main(dry):
+def main(dry, until=None):
     roster = load("students.json")
     costs = load("skill_costs.json")
     schools = load("schools.json")
@@ -70,6 +70,13 @@ def main(dry):
         new.append((name, s, rows, gear))
 
     new.sort(key=lambda x: x[1].get("DefaultOrder") or 0)
+    if until:
+        names = [n for n, _, _, _ in new]
+        if until not in names:
+            raise SystemExit(f"--until {until!r} is not pending. Pending: {names}")
+        new, held = new[: names.index(until) + 1], names[names.index(until) + 1 :]
+        if held:
+            print(f"held back after {until}: {held}")
     if not new:
         print(f"nothing to add — {len(roster)} students, all of schaledb's {len(items)} known")
         return
@@ -124,4 +131,11 @@ def main(dry):
 
 
 if __name__ == "__main__":
-    main("--dry-run" in sys.argv)
+    argv = sys.argv[1:]
+    name = None
+    if "--until" in argv:
+        i = argv.index("--until")
+        if i + 1 >= len(argv):
+            raise SystemExit('--until needs a student name, e.g. --until "아즈사(레이싱)"')
+        name = argv[i + 1]
+    main("--dry-run" in argv, name)

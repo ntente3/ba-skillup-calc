@@ -31,8 +31,8 @@ NAME_FIX = {"시로코 테러": "시로코*테러"}
 # of values and they are fixed game terms, so the table is hard-coded here.
 LABELS = {
     "bullet":   {"Explosion": "폭발", "Pierce": "관통", "Mystic": "신비", "Sonic": "진동"},
-    "armor":    {"LightArmor": "경장갑", "HeavyArmor": "중장갑", "CompositeArmor": "특수장갑",
-                 "ElasticArmor": "탄력장갑", "Unarmed": "없음"},
+    "armor":    {"LightArmor": "경장갑", "HeavyArmor": "중장갑", "CompositeArmor": "복합장갑",
+                 "ElasticArmor": "탄력장갑", "Unarmed": "특수장갑"},
     "position": {"Front": "전방", "Middle": "중앙", "Back": "후방"},
     "squad":    {"Main": "스트라이커", "Support": "스페셜"},
     "role":     {"DamageDealer": "딜러", "Tanker": "탱커", "Healer": "힐러",
