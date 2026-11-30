@@ -11,6 +11,8 @@
  * zero decreases. So a range cost is always a subtraction, never a loop over levels.
  */
 
+import { toObject } from "../state/schema.js";
+
 /** The collab sheet and the calculation sheet spell this skill differently by one
  *  character. The mismatch is silent, and a failed match just yields zero. */
 const COLLAB_SKILL = { "노멀": "노말" };
@@ -380,7 +382,7 @@ export function computeAll(idx, state) {
 
   for (const [sidStr, arr] of Object.entries(state.students)) {
     const sid = Number(sidStr);
-    const s = toObj(arr);
+    const s = toObject(arr);
     if (!s.own) continue;
     const r = computeStudent(idx, sid, s);
     per.push(r);
@@ -414,11 +416,4 @@ export function computeAll(idx, state) {
     totals.credit += r.credit;
   }
   return { per, totals, bySchool, missing };
-}
-
-import { SLOTS } from "../state/schema.js";
-function toObj(arr) {
-  const o = {};
-  SLOTS.forEach((sl, i) => { o[sl.key] = arr[i] ?? 0; });
-  return o;
 }

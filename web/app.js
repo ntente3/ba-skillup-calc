@@ -9,10 +9,9 @@
  * position survive.
  */
 import { loadGame } from "./data.js";
-import { buildIndex, computeAll, derivedUniq, effectiveTgtStar, reserveIndex } from "../src/core/calc.js";
-import { SLOTS, SLOT_INDEX, emptyStudent } from "../src/state/schema.js";
+import { buildIndex, computeAll, consumption, derivedUniq, effectiveTgtStar, reserveIndex } from "../src/core/calc.js";
+import { SLOTS, SLOT_INDEX, emptyStudent, toObject } from "../src/state/schema.js";
 import { normalize, encodeFile, decodeFile, LoadError } from "../src/state/codec.js";
-import { consumption } from "../src/core/calc.js";
 import { createFilters, renderFilterBar } from "./filters.js";
 import { createPending } from "./pending.js";
 import { allocateGear } from "../src/core/gear-stock.js";
@@ -68,8 +67,6 @@ function hint(text, bad = false) {
   el.textContent = text;
   el.style.color = bad ? "var(--danger)" : "var(--faint)";
 }
-
-const toObj = (arr) => Object.fromEntries(SLOTS.map((sl, i) => [sl.key, arr[i] ?? 0]));
 
 function stu(sid) {
   const k = String(sid);
@@ -691,7 +688,7 @@ async function init() {
   IDX = buildIndex(GAME);
   RESERVE = reserveIndex(IDX);
   STATE = loadState();
-  PENDING = createPending(IDX, (sid) => toObj(stu(sid)));
+  PENDING = createPending(IDX, (sid) => toObject(stu(sid)));
 
   const t0 = performance.now();
   buildTable();
