@@ -46,6 +46,18 @@ def fetch(url):
         return json.loads(r.read().decode("utf-8"))
 
 
+def tag_of(s):
+    return {
+        "bullet":   s.get("BulletType"),
+        "armor":    s.get("ArmorType"),
+        "weapon":   s.get("WeaponType"),
+        "position": s.get("Position"),
+        "squad":    s.get("SquadType"),
+        "role":     s.get("TacticRole"),
+        "star":     s.get("StarGrade"),
+    }
+
+
 def main():
     raw = fetch(SRC)
     items = list(raw.values()) if isinstance(raw, dict) else raw
@@ -60,15 +72,7 @@ def main():
         if not s:
             unmatched.append(name)
             continue
-        tags[str(sid)] = {
-            "bullet":   s.get("BulletType"),
-            "armor":    s.get("ArmorType"),
-            "weapon":   s.get("WeaponType"),
-            "position": s.get("Position"),
-            "squad":    s.get("SquadType"),
-            "role":     s.get("TacticRole"),
-            "star":     s.get("StarGrade"),
-        }
+        tags[str(sid)] = tag_of(s)
         official[str(sid)] = s.get("Id")
 
     # The official game ID is stored alongside sid, not in place of it (ADR 0002).

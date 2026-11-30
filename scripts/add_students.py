@@ -1,8 +1,8 @@
 """
 Add students the shipped data does not have yet, from schaledb.
 
-Writes: data/student_ids.json, data/game/{students,skill_costs,schools}.json and
-skill_costs_override.json. Run scripts/fetch_tags.py afterwards.
+Writes: data/student_ids.json, data/game/{students,skill_costs,schools,tags}.json and
+skill_costs_override.json.
 
 Run: python scripts/add_students.py [--dry-run] [--until "<student name>"]
 """
@@ -14,6 +14,7 @@ GAME = os.path.join(DATA, "game")
 sys.path.insert(0, HERE)
 from student_ids import load as load_reg, save as save_reg, register, resolve, verify
 from fetch_overrides import get, rows_for, EQUIP_KO, SCHOOL_KO, NAME_FIX
+from fetch_tags import tag_of
 
 SRC = "https://schaledb.com/data/kr/students.min.json"
 OUR_NAME = {v: k for k, v in NAME_FIX.items()}
@@ -41,6 +42,7 @@ def main(dry, until=None):
     mats = load("materials.json")["opart"]
     gear_types = load("gear.json")["types"]
     override = load("skill_costs_override.json")
+    tags = load("tags.json")
     reg = load_reg()
 
     have = {s["name"] for s in roster}
@@ -99,6 +101,8 @@ def main(dry, until=None):
         school = SCHOOL_KO.get(s["School"], s["School"])
         roster.append({"name": name, "star": s.get("StarGrade"), "gear": gear,
                        "sid": sid, "school": school, "schoolSrc": "schaledb"})
+        tags["tags"][str(sid)] = tag_of(s)
+        reg.setdefault("officialId", {})[str(sid)] = s.get("Id")
         for r in rows:
             costs.append({"skill": r["skill"], "lv": r["lv"], "req": r["req"], "sid": sid})
         override["students"][str(sid)] = {
@@ -120,6 +124,7 @@ def main(dry, until=None):
         "skill_costs.json": dump("skill_costs.json", costs),
         "schools.json": dump("schools.json", schools),
         "skill_costs_override.json": dump("skill_costs_override.json", override),
+        "tags.json": dump("tags.json", tags),
     }
     print(f"\nsids assigned: {added_sids}")
     if fresh_schools:
@@ -127,7 +132,6 @@ def main(dry, until=None):
     for k, v in sizes.items():
         print(f"  {k:28} {v:>9,} B")
     print(f"  {'data/student_ids.json':28} {os.path.getsize(os.path.join(DATA, 'student_ids.json')):>9,} B")
-    print("\nNow run: python scripts/fetch_tags.py   (attribute tags for the new sids)")
 
 
 if __name__ == "__main__":

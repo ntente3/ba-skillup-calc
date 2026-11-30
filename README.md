@@ -13,7 +13,7 @@ their respective owners.
 Plan how much material you need to take students from their current levels to your
 targets, and see what you are short of against your current inventory.
 
-- **279 students** (JP-released, ahead of the KR roster), 20 orb material types x 4
+- **282 students** (JP-released, ahead of the KR roster), 20 orb material types x 4
   grades, per-school Blu-rays and notes,
   gear tiers, credits, and collab events
 - **Multi-axis filtering** — school, attack type, defense type, weapon, position,
@@ -34,7 +34,7 @@ src/core/      Calculation. Pure functions, no DOM, no I/O.
 src/state/     User state schema and serialization.
 web/           UI. Vanilla ES modules, no framework.
 scripts/       Extraction and verification pipeline (Python + Node).
-tests/         34 tests plus a full-roster comparison against the source spreadsheet.
+tests/         37 tests plus a full-roster comparison against the source spreadsheet.
 ```
 
 There is no backend. Game data is static files; the calculation runs entirely in the
@@ -89,7 +89,7 @@ Requires Node 18+.
 
 ```
 npm run dev     # http://localhost:8080
-npm test        # 34 tests
+npm test        # 37 tests
 npm run parity  # full-roster comparison against the spreadsheet
 ```
 
@@ -112,9 +112,8 @@ value to lose:
 
 ```
 python scripts/add_students.py --dry-run   # what is missing, and what it would write
-python scripts/add_students.py             # sid, roster, costs, school, override entry
+python scripts/add_students.py             # sid, roster, costs, school, tags, override entry
 python scripts/add_students.py --until NAME # only up to that student, in release order
-python scripts/fetch_tags.py               # attribute tags for the new sids
 ```
 
 SchaleDB's `IsReleased` comes from datamined files, so students that have only been
