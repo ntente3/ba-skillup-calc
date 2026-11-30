@@ -27,6 +27,7 @@ DELAY = 1.5
 
 sys.path.insert(0, HERE)
 from student_ids import load as load_reg
+from schaledb import opart_of
 
 
 def get(url, raw=False):
@@ -34,14 +35,6 @@ def get(url, raw=False):
     with urllib.request.urlopen(req, timeout=60) as r:
         data = r.read().decode("utf-8", "ignore")
     return data if raw else json.loads(data)
-
-
-def opart_of(item_id):
-    """Item ID -> (material index, grade). Oparts (100-399) only."""
-    if not (100 <= item_id < 400):
-        return None
-    mi, g = divmod(item_id - 100, 10)
-    return (mi, g) if g < 4 else None
 
 
 # Normal, Passive and Sub all share the same material table (both 자료2 and

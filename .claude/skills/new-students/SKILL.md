@@ -43,7 +43,7 @@ python scripts/add_students.py --until "<이름>"    # 그 학생까지만, 뒤�
 | `has gear type [...] which gear.json does not list` | `fetch_overrides.py` 의 `EQUIP_KO` 또는 gear 마스터에 추가 |
 | 학교가 `콜라보` 로 들어감 | 실제 신규 학교면 `SCHOOL_KO` 의 실제 학교 줄에 추가 (`콜라보` 는 모르는 값 fallback) |
 | `no skill material data yet` | SchaleDB에 재료가 아직 없음. 다음 패치까지 대기 |
-| 이름 표기가 SchaleDB와 다름 | `NAME_FIX` |
+| 이름 표기가 SchaleDB와 다름 | `scripts/schaledb.py` 의 `NAME_FIX` (전 스크립트 공용) |
 
 ## 4. 검증
 

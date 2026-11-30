@@ -13,10 +13,10 @@ DATA = os.path.join(HERE, "..", "data")
 GAME = os.path.join(DATA, "game")
 sys.path.insert(0, HERE)
 from student_ids import load as load_reg, save as save_reg, register, resolve, verify
-from fetch_overrides import get, rows_for, EQUIP_KO, SCHOOL_KO, NAME_FIX
+from fetch_overrides import rows_for, EQUIP_KO, SCHOOL_KO
+from schaledb import NAME_FIX, students
 from fetch_tags import tag_of
 
-SRC = "https://schaledb.com/data/kr/students.min.json"
 OUR_NAME = {v: k for k, v in NAME_FIX.items()}
 
 
@@ -46,8 +46,7 @@ def main(dry, until=None):
     reg = load_reg()
 
     have = {s["name"] for s in roster}
-    items = get(SRC)
-    items = list(items.values()) if isinstance(items, dict) else items
+    items = students()
 
     new = []
     for s in items:

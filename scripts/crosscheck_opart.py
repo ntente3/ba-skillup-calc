@@ -17,37 +17,18 @@ Two things differ, though:
 This script does not fix the workbook. All it does is report the differences — which side
 is right is a question to settle in the game.
 """
-import collections, json, os, sys, urllib.request
+import collections, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.join(HERE, "..", "data", "game")
-SRC = "https://schaledb.com/data/kr/students.min.json"
-NAME_FIX = {"시로코 테러": "시로코*테러"}
 
 sys.path.insert(0, HERE)
 from student_ids import load as load_reg
-
-
-def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "ba-skillup-calc/0.1"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read().decode("utf-8"))
-
-
-def opart_only(ids, amts):
-    """Orbs (100~399) only. BD and notes belong to 자료1, so they are not in 자료2."""
-    out = collections.Counter()
-    for i, a in zip(ids or [], amts or []):
-        if 100 <= i < 400:
-            mi, g = divmod(i - 100, 10)
-            if g < 4:
-                out[(mi, g)] += a
-    return out
+from schaledb import NAME_FIX, opart, students
 
 
 def main():
-    raw = fetch(SRC)
-    items = list(raw.values()) if isinstance(raw, dict) else raw
+    items = students()
     by_name = {s["Name"]: s for s in items}
 
     with open(os.path.join(GAME, "skill_costs.json"), encoding="utf-8") as f:
@@ -78,7 +59,7 @@ def main():
                 continue
             acc = collections.Counter()
             for k, (ids, amts) in enumerate(zip(s[K], s[A])):
-                acc.update(opart_only(ids, amts))
+                acc.update(opart(ids, amts))
                 lv = k + 2
                 exp = {kk: v for kk, v in acc.items() if v}
                 got = mine.get((sid, skill, lv))

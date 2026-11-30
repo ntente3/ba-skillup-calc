@@ -15,17 +15,14 @@ replace 12,560 verified values with an external source.
 Note: this script needs network access. The cloud container's egress proxy blocks
 schaledb.com, so it has to be run from the user's device shell (device_bash).
 """
-import json, os, sys, urllib.request
+import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.join(HERE, "..", "data", "game")
-SRC = "https://schaledb.com/data/kr/students.min.json"
 
 sys.path.insert(0, HERE)
 from student_ids import load as load_reg, save as save_reg, resolve
-
-# Cases where the workbook and schaledb spell a name differently. Just one so far.
-NAME_FIX = {"시로코 테러": "시로코*테러"}
+from schaledb import NAME_FIX, students
 
 # schaledb's English enums -> the Korean shown on screen. There are only a handful
 # of values and they are fixed game terms, so the table is hard-coded here.
@@ -38,12 +35,6 @@ LABELS = {
     "role":     {"DamageDealer": "딜러", "Tanker": "탱커", "Healer": "힐러",
                  "Supporter": "서포터", "Vehicle": "T.S."},
 }
-
-
-def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "ba-skillup-calc/0.1"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read().decode("utf-8"))
 
 
 def tag_of(s):
@@ -59,8 +50,7 @@ def tag_of(s):
 
 
 def main():
-    raw = fetch(SRC)
-    items = list(raw.values()) if isinstance(raw, dict) else raw
+    items = students()
     by_name = {s["Name"]: s for s in items}
 
     reg = load_reg()

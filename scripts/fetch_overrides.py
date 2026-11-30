@@ -18,14 +18,13 @@ Level 10: schaledb's SkillMaterial only goes up to 8 steps (levels 2-9). Level 1
 of the normal skill does not require any more oparts, so the level 9 cumulative
 total is carried over as is — the workbook has the same shape.
 """
-import collections, json, os, sys, time, urllib.request
+import collections, json, os, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.join(HERE, "..", "data", "game")
 sys.path.insert(0, HERE)
 from student_ids import load as load_reg
-
-NAME_FIX = {"시로코 테러": "시로코*테러"}
+from schaledb import NAME_FIX, opart, students
 
 # Students who have no bluearchive.wiki article, so the automatic comparison cannot
 # cover them, and whom a human has verified against another source instead. The
@@ -34,7 +33,6 @@ MANUAL_CONFIRMED = {
     "에이미(무장)": ("cross-checked against the namu.wiki skill material table - 11/11 agree; "
                  "only the workbook differs, ether g1=18 (correct: 16)"),
 }
-UA = "ba-skillup-calc/0.1"
 
 # A student who is missing from the workbook has no student record at all, so the
 # equipment slots and the school are stored along with the requirements.
@@ -46,22 +44,6 @@ SCHOOL_KO = {"Hyakkiyako": "백귀야행", "RedWinter": "붉은겨울", "Trinity
              "Arius": "아리우스", "Shanhaijing": "산해경", "Valkyrie": "발키리",
              "Highlander": "하이랜더", "WildHunt": "와일드헌트", "Odyssey": "오디세이아",
              "SRT": "콜라보", "Tokiwadai": "콜라보", "Sakugawa": "콜라보", "ETC": "콜라보"}
-
-
-def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read().decode("utf-8"))
-
-
-def opart(ids, amts):
-    out = collections.Counter()
-    for i, a in zip(ids or [], amts or []):
-        if 100 <= i < 400:
-            mi, g = divmod(i - 100, 10)
-            if g < 4:
-                out[(mi, g)] += a
-    return out
 
 
 def rows_for(s):
@@ -108,8 +90,7 @@ def main():
     manual = {sid_by_name[n] for n in MANUAL_CONFIRMED if n in sid_by_name}
     confirmed |= manual
 
-    raw = get("https://schaledb.com/data/kr/students.min.json")
-    items = list(raw.values()) if isinstance(raw, dict) else raw
+    items = students()
     by_name = {s["Name"]: s for s in items}
     reg = load_reg()
     name_of = {v: k for k, v in reg["byName"].items()}
