@@ -372,10 +372,14 @@ input[type="checkbox"] { accent-color: var(--accent); cursor: pointer; margin: 0
 
 /* stock editing */
 .invgrid { display: grid; grid-template-columns: minmax(90px, 1fr) repeat(4, 72px); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.invgrid > div { background: var(--surface); padding: 5px 7px; min-width: 0; font-size: 12px; display: flex; align-items: center; }
+.invgrid > div, .invgrid > .r > div { background: var(--surface); padding: 5px 7px; min-width: 0; font-size: 12px; display: flex; align-items: center; }
 .invgrid > div.h { background: var(--surface-2); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); justify-content: center; }
 .invgrid input { font: inherit; font-family: var(--f-mono); font-size: 12px; width: 100%; text-align: right; border: none; background: transparent; color: var(--ink); font-variant-numeric: tabular-nums; }
 .invgrid input:focus { outline: 1px solid var(--accent); border-radius: 3px; }
+/* The row being edited names its school or material, so a value cannot land a row off. */
+.invgrid > .r { display: contents; }
+.invgrid > .r:focus-within > div { background: var(--accent-soft); }
+.invgrid > .r:focus-within > div:first-child { color: var(--accent); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
 
 /* misc */
 .hidden { display: none !important; }
