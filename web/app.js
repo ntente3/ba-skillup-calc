@@ -106,7 +106,7 @@ function buildTable() {
   for (const s of sortedStudents()) {
     if (s.school !== school) {
       school = s.school;
-      body.push(`<tr class="schoolrow" data-school="${esc(school)}"><td colspan="20">${esc(school)}</td></tr>`);
+      body.push(`<tr class="schoolrow" data-school="${esc(school)}"><td colspan="21"><span>${esc(school)}</span></td></tr>`);
     }
     const a = stu(s.sid);
     const cells = [];

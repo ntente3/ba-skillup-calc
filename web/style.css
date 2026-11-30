@@ -171,14 +171,19 @@ button.act.primary:hover { filter: brightness(1.08); color: #fff; }
 
 /* ---------------- table ---------------- */
 
+/* The table scrolls inside its own box so the sticky header has a scroller to stick to;
+   when the pane scrolled instead, the header went off screen with the rows. */
+#view-students { display: flex; flex-direction: column; height: 100%; }
 .tablewrap {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
   overflow: auto;
+  flex: 1 1 auto;
+  min-height: 240px;
 }
 
-table.grid { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+table.grid { --head1: 32px; border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
 
 table.grid thead th {
   position: sticky; top: 0; z-index: 3;
@@ -191,6 +196,9 @@ table.grid thead th {
   padding: 8px 6px;
   white-space: nowrap;
 }
+table.grid thead tr:first-child th { height: var(--head1); box-sizing: border-box; }
+table.grid thead tr + tr th { top: var(--head1); }
+table.grid thead tr:first-child th:first-child { left: 0; z-index: 4; }
 table.grid thead th.grp {
   border-left: 1px solid var(--line);
   color: var(--accent);
@@ -224,10 +232,11 @@ table.grid tbody tr.schoolrow td {
   color: var(--accent);
   text-align: left;
   padding: 4px 10px;
-  position: sticky; left: 0;
   letter-spacing: .04em;
   border-bottom: 1px solid var(--line-2);
 }
+/* The cell spans the whole row, so it cannot stick itself; its label can. */
+table.grid tbody tr.schoolrow td span { position: sticky; left: 10px; }
 table.grid tbody tr.schoolrow:hover td { background: var(--surface-2); }
 
 /* inputs */
